@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لعبة ألغاز ممتعة</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: url('background.jpg') no-repeat center center;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.card {
+    background: rgba(15, 31, 61, 0.9);
+    padding: 30px;
+    border-radius: 30px;
+    text-align: center;
+    color: white;
+    width: 95%;
+    max-width: 900px;
+}
+
+#question-text {
+    font-size: 22px;
+    margin-bottom: 25px;
+    background: #1a2a4a;
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.image-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+}
+
+.image-option {
+    background: #fff;
+    border: 5px solid transparent;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.3s;
+    height: 200px;
+}
+
+.image-option img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-option:hover {
+    border-color: #4caf50;
+    transform: scale(1.05);
+}
+
+#result {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2 id="title">اضغطي على الإجابة الصحيحة 🎮</h2>
+
+    <div id="question-text">اضغطي لبدء اللعبة</div>
+
+    <img id="startBtn" src="./start_btn.png"
+    onclick="startApp()" style="width:120px; cursor:pointer; margin:15px;">
+
+    <div class="image-options" id="imagesContainer"></div>
+
+    <p id="result"></p>
+</div>
+
+<script>
+
+const allQuestions = [
+
+{
+    q: "ما هو الجبل البركاني الذي قمته مغطاة بالتلج من فوق؟",
+    correctImage: "fogy.jpg",
+    sound: "fogyy.wav",
+    options: [
+        { img: "fogy.jpg" },
+        { img: "yaban.jpg" },
+        { img: "anmi.jpg" }
+    ]
+},
+
+{
+    q: "ما هي الاكلة الصحية والمشهورة جدا؟",
+    correctImage: "sushy.png",
+    sound: "food.wav",
+    options: [
+        { img: "sushy.png" },
+        { img: "panda.png" },
+        { img: "anmi.jpg" }
+    ]
+},
+
+{
+    q: "ما هو الحيوان الذي يحب أكل الخيزران (البامبو)؟",
+    correctImage: "panda.png",
+    sound: "animal.wav",
+    options: [
+        { img: "panda.png" },
+        { img: "sushy.png" },
+        { img: "yaban.jpg" }
+    ]
+},
+
+{
+    q: "ما هي الافلام اللي بتعمل مسلسلات كرتون حلوة؟",
+    correctImage: "anmi.jpg",
+    sound: "film.wav",
+    options: [
+        { img: "anmi.jpg" },
+        { img: "panda.png" },
+        { img: "sushy.png" }
+    ]
+}
+
+];
+
+let currentIdx = 0;
+
+function startApp() {
+    document.getElementById("startBtn").style.display = "none";
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const data = allQuestions[currentIdx];
+
+    document.getElementById("question-text").innerText = data.q;
+    document.getElementById("result").innerText = "";
+
+    // 🔊 صوت السؤال
+    const audio = new Audio("./" + data.sound);
+    audio.play();
+
+    const container = document.getElementById("imagesContainer");
+    container.innerHTML = "";
+
+    data.options.forEach((opt) => {
+        const div = document.createElement("div");
+        div.className = "image-option";
+
+        const img = document.createElement("img");
+        img.src = "./" + opt.img;
+
+        div.appendChild(img);
+
+        div.onclick = () => checkAnswer(opt.img);
+
+        container.appendChild(div);
+    });
+}
+
+function checkAnswer(selectedImg) {
+    const result = document.getElementById("result");
+    const data = allQuestions[currentIdx];
+
+    if (selectedImg === data.correctImage) {
+
+        result.innerText = "أحسنتِ! إجابة صحيحة ✨";
+        result.style.color = "#4caf50";
+
+        // 🎉 صوت الصح
+        const winSound = new Audio("./win_effect.wav");
+        winSound.play();
+
+        setTimeout(() => {
+            currentIdx++;
+            if (currentIdx < allQuestions.length) {
+                loadQuestion();
+            } else {
+                showFinalResult();
+            }
+        }, 1500);
+
+    } else {
+
+        result.innerText = "حاول مرة أخرى ❌";
+        result.style.color = "#ff5252";
+
+        // ❌ صوت الغلط
+        const failSound = new Audio("./fail_effect.wav");
+        failSound.play();
+    }
+}
+
+function showFinalResult() {
+    document.getElementById("imagesContainer").style.display = "none";
+    document.getElementById("question-text").style.display = "none";
+
+    document.getElementById("title").innerText = "مبروك! خلصت اللعبة 🎉";
+    document.getElementById("result").innerText = "شغلك ممتاز 👏";
+}
+
+</script>
+
+</body>
+</html>
